@@ -1,6 +1,10 @@
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'results'
+OUT.mkdir(exist_ok=True)
 import pandas as pd,numpy as np
-p='/mnt/data/topo_audit/referi/Pentano_Energy_Relativa.txt'; x=pd.read_csv(p,sep='\t',header=None,names=['a','b','e']); x.a%=360;x.b%=360
-s=pd.read_csv('/mnt/data/SI_sillas_verificadas.csv'); out=[]
+p=ROOT / 'data/Pentano_Energy_Relativa.txt'; x=pd.read_csv(p,sep='\t',header=None,names=['a','b','e']); x.a%=360;x.b%=360
+s=pd.read_csv(ROOT / 'validation/SI_sillas_verificadas.csv'); out=[]
 for mode in ['mean','first','last']:
  E=x.groupby(['a','b']).e.agg(mode).unstack().values;n,m=E.shape; cells={}
  for i in range(n):
@@ -25,4 +29,4 @@ for mode in ['mean','first','last']:
  for r in s.itertuples():
   ds=[np.hypot(*((np.array(e[:2])-np.array([r.phi,r.psi])+180)%360-180)) for e in events]; j=int(np.argmin(ds));used.append(j);dist.append(ds[j]);out.append([mode,r.silla,*events[j],ds[j]])
  print('match',len(set(used)),max(dist),'essential',[(r[2],r[0][0]) for r in pairs if np.isinf(r[3])])
-pd.DataFrame(out,columns=['boundary','silla','phi_event','psi_event','energy','event','distance_deg']).to_csv('/mnt/data/SI_correspondencia_topologica.csv',index=False)
+pd.DataFrame(out,columns=['boundary','silla','phi_event','psi_event','energy','event','distance_deg']).to_csv(OUT / 'SI_correspondencia_topologica.csv',index=False)
