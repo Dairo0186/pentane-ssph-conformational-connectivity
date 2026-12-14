@@ -1,6 +1,9 @@
 from pathlib import Path
 import csv,itertools,collections
-P=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
+P=ROOT/'validation'
+OUT=ROOT/'results'
+OUT.mkdir(exist_ok=True)
 def read(n):
  with (P/n).open() as f:return list(csv.DictReader(f))
 E=collections.defaultdict(list)
@@ -32,7 +35,7 @@ for i,a in enumerate(itertools.permutations(B[0]),1):
     patterns[k][tuple(sorted(s for s in seq if o[s][0]=='merge'))]+=1
     for step,s in enumerate(seq,1):rows.append([k+1,i if k==0 else j,' '.join(seq),step,s,*o[s]])
   assert o[high[-1]][-2:]==(1,10)
-with (P/'SI_permutaciones_bloques.csv').open('w',newline='') as f:
+with (OUT/'SI_permutaciones_bloques.csv').open('w',newline='') as f:
  w=csv.writer(f);w.writerow(['block','permutation','order','step','saddle','event','beta0_before','beta1_before','beta0_after','beta1_after']);w.writerows(rows)
 print('counts',counts,'patterns',patterns,'low',low,'high',high)
 for block in B:
